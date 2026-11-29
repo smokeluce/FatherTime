@@ -4,7 +4,7 @@
 
 A lightweight Westminster chime and grandfather clock daemon for macOS (`launchd` + `afplay`), complete with synthesized baritone chime audio and a multi-track MIDI template for custom sound design.
 
-**Author:** Paul Swonger (`[email removed]`)
+**Author:** Paul Swonger ([GitHub](https://github.com/smokeluce))
 
 ---
 
@@ -70,4 +70,5 @@ launchctl unload ~/Library/LaunchAgents/com.paulswonger.fathertime.plist
 rm -f ~/Library/LaunchAgents/com.paulswonger.fathertime.plist ~/bin/chime.sh
 rm -rf ~/Music/ClockChimes ~/.config/fathertime
 ```
+
 
