@@ -1,4 +1,4 @@
-﻿#!/bin/bash
+#!/bin/bash
 
 BASE_SOUND_DIR="$HOME/Music/ClockChimes"
 THEMES_DIR="$BASE_SOUND_DIR/themes"
