@@ -1,0 +1,231 @@
+# FatherTime Sound Theme Guide
+
+A **theme** is a folder of five WAV files. FatherTime plays them at the quarter hours and on the hour. Anyone can make a theme with a DAW, a synthesizer, field recordings of a real clock, or the included Python generator. No code changes are needed.
+
+- [Quick start](#quick-start)
+- [Folder layout](#folder-layout)
+- [The five files](#the-five-files)
+- [Audio format specification](#audio-format-specification)
+- [How the files are played](#how-the-files-are-played)
+- [Musical reference](#musical-reference)
+- [Default theme reference](#default-theme-reference)
+- [Method A: generate with Python](#method-a-generate-with-python)
+- [Method B: build in a DAW or from recordings](#method-b-build-in-a-daw-or-from-recordings)
+- [Testing your theme](#testing-your-theme)
+- [Pre-release checklist](#pre-release-checklist)
+
+---
+
+## Quick start
+
+```bash
+# 1. Create a folder named after your theme and put the five WAVs in it
+mkdir -p ~/Music/ClockChimes/themes/mytheme
+cp q1.wav q2.wav q3.wav q4.wav gong.wav ~/Music/ClockChimes/themes/mytheme/
+
+# 2. Check it
+~/bin/chime.sh --check mytheme
+
+# 3. Switch to it and listen
+~/bin/chime.sh --theme mytheme
+~/bin/chime.sh --test hour 3
+```
+
+No restart or `launchd` reload is needed. The theme is read every time a chime fires.
+
+To share a theme, put the folder in this repository under `sounds/themes/<name>/` (the installer copies everything there) or zip the folder and send it to people to drop into `~/Music/ClockChimes/themes/`.
+
+## Folder layout
+
+```
+~/Music/ClockChimes/themes/
+├── default/            <- ships with FatherTime; also the fallback for missing files
+│   ├── q1.wav
+│   ├── q2.wav
+│   ├── q3.wav
+│   ├── q4.wav
+│   └── gong.wav
+└── mytheme/            <- your theme: the folder name is the theme name
+    ├── q1.wav
+    ├── q2.wav
+    ├── q3.wav
+    ├── q4.wav
+    └── gong.wav
+```
+
+**Theme names** may contain letters, digits, `.`, `_` and `-` only (no spaces) and may not start with a dot. **File names are exact and lowercase**: `q1.wav`, `q2.wav`, `q3.wav`, `q4.wav`, `gong.wav`.
+
+A theme does not have to be complete. Any file it lacks is played from the `default` theme instead, so you can replace just the gong, for example. `chime.sh --check` tells you what is missing.
+
+## The five files
+
+| File | Played at | What it should contain | Default theme |
+|------|-----------|------------------------|---------------|
+| `q1.wav` | `:15` | Quarter-hour chime: **4 notes** | 5.77 s |
+| `q2.wav` | `:30` | Half-hour chime: **8 notes** | 9.54 s |
+| `q3.wav` | `:45` | Three-quarter chime: **12 notes** | 13.31 s |
+| `q4.wav` | `:00` | Full-hour chime: **16 notes**, played before the hour strikes | 17.08 s |
+| `gong.wav` | `:00`, after `q4` | **One single hour strike.** It is played once per hour (1 to 12 times) | 4.20 s |
+
+The note counts are a convention of the Westminster chime, not something the software checks. A theme could play bird calls or a cuckoo clock if you want. The only hard requirements are the file names and format below.
+
+`gong.wav` is repeated, not stretched: at 3 o'clock FatherTime plays the same file three times. Record or render **one** strike.
+
+## Audio format specification
+
+### Required
+
+| Property | Requirement |
+|----------|-------------|
+| Container | Standard **PCM WAV** (RIFF). Do not rename other formats (MP3, AIFF, ...) to `.wav`; convert them properly |
+| Compatibility target | macOS 10.13 High Sierra and later (`afplay`) |
+| Names | `q1.wav`, `q2.wav`, `q3.wav`, `q4.wav`, `gong.wav` |
+
+### Recommended (matches the default theme)
+
+| Property | Value | Why |
+|----------|-------|-----|
+| Sample rate | **44,100 Hz** | Same as the default theme |
+| Bit depth | **16-bit PCM** | Smallest size with no audible loss for chimes |
+| Channels | **Mono** | Plays on both speakers; half the file size. Stereo is fine if you want width |
+| Peak level | **no higher than -1 dBFS** (the default theme peaks at about -1.5 dBFS, or 0.84 linear) | Headroom so nothing clips |
+| Average loudness | about **-14 to -15 dBFS RMS** (default theme: 0.18 to 0.20 linear) | Keep all five files at a matching loudness so the gong is not suddenly louder than the chime |
+| Start | Begins at (or very near) **zero amplitude** | Avoids a click at the start. Short fade-in of 5 to 15 ms is ideal |
+| End | **Fades fully to silence** before the file ends | Avoids a click at the end. Let the bell ring out naturally |
+| Leading silence | **None.** Trim it | The chime should start the instant the file starts |
+| Trailing silence | A short ring-out tail is good; trim long silence | See [timing](#how-the-files-are-played) |
+| File size | Keep each under about 5 MB | The default theme totals about 4 MB |
+
+### Length guidelines
+
+There is no maximum, but remember that the Mac is busy playing until the file ends:
+
+- Keep **`q4.wav` + the gong sequence** short enough to finish well before the next quarter hour (15 minutes). At 12 o'clock with the defaults the whole sequence takes about 88 seconds.
+- Keep **`gong.wav` to about 5 seconds or less**. Every second of tail is multiplied by up to 12 strikes.
+
+## How the files are played
+
+For each quarter hour `launchd` runs `chime.sh`, which plays files **one at a time** with `afplay`, waiting for each file to finish before the next begins:
+
+```
+:15  q1.wav
+:30  q2.wav
+:45  q3.wav
+:00  q4.wav  ->  2 s pause  ->  gong.wav -> pause -> gong.wav -> pause -> ... (once per hour, 1 to 12)
+```
+
+- The pause after each gong strike is `GONG_GAP`, **1.5 seconds by default**. Change it in `~/.config/fathertime/config` (`GONG_GAP=1.0`).
+- Because files do not overlap, the spacing between strikes is **`length of gong.wav + GONG_GAP`**. With the default theme that is 4.2 + 1.5 = 5.7 s. For a tighter, more realistic strike rhythm, make your gong shorter (trim the tail) and/or lower `GONG_GAP`.
+- The hour is read on the 12-hour clock: 12:00 and 00:00 give 12 strikes, 1:00 and 13:00 give 1.
+- Quiet hours (default 22:00 to 07:00) skip everything, including `q4` and the gongs.
+
+## Musical reference
+
+The Westminster Quarters are built from short four-note phrases ("changes"). The default theme is in **C**, in a low, warm register.
+
+| Phrase | Notes | Scale degrees | Frequencies (Hz) |
+|--------|-------|---------------|------------------|
+| P1 | E3 D3 C3 G2 | 3 2 1 5(low) | 164.81, 146.83, 130.81, 98.00 |
+| P2 | C3 E3 D3 G2 | 1 3 2 5(low) | 130.81, 164.81, 146.83, 98.00 |
+| P3 | C3 D3 E3 C3 | 1 2 3 1 | 130.81, 146.83, 164.81, 130.81 |
+| P4 | E3 C3 D3 G2 | 3 1 2 5(low) | 164.81, 130.81, 146.83, 98.00 |
+
+Gong: **C3 (130.81 Hz) + C2 (65.41 Hz)** struck together. C2 is quieter (about 0.55 vs 0.85 volume) to give weight without muddiness.
+
+**The default theme builds the chimes progressively:**
+
+| File | Phrases |
+|------|---------|
+| `q1` | P1 |
+| `q2` | P1 + P2 |
+| `q3` | P1 + P2 + P3 |
+| `q4` | P1 + P2 + P3 + P4 |
+
+You are free to use any melody. If you want a more traditional ordering, the common Westminster arrangement uses five changes (the same four phrases plus a fifth, `G2 D3 E3 C3`, scale degrees 5 2 3 1) in the order 1 | 2 3 | 4 5 1 | 2 3 4 5 for the quarter, half, three-quarter and hour. Check this against a recording before relying on it.
+
+## Default theme reference
+
+The default theme is synthesized, not sampled. These are the exact values, which are also the starting point for your own sound design.
+
+**Global:** 44.1 kHz, 16-bit, mono. Notes start `0.9425 s` apart and every note rings until the end of the file. After the last note the file rings out for a further `2.0 s` tail. Sequences are scaled down if the peak exceeds the ceiling.
+
+**Each bell strike** is a sum of 8 decaying partials. The base decay rate is `0.75` for chimes; each partial decays at `base x multiplier`:
+
+| Partial | Frequency ratio | Amplitude | Decay multiplier |
+|---------|-----------------|-----------|------------------|
+| 1 | 0.50 (sub-octave) | 0.35 | 0.65 |
+| 2 | 1.00 (fundamental) | 1.00 | 0.85 |
+| 3 | 1.183 | 0.25 | 1.4 |
+| 4 | 1.506 | 0.30 | 1.6 |
+| 5 | 2.00 | 0.45 | 1.3 |
+| 6 | 2.514 | 0.20 | 2.2 |
+| 7 | 3.011 | 0.15 x hardness | 3.0 |
+| 8 | 4.16 | 0.08 x hardness | 4.5 |
+
+- Every partial is a sine plus a second sine **0.12% sharp** at 15% amplitude. That tiny detune produces the slow shimmer ("beating") of a real bell.
+- Attack: **12 ms** ramp (`t^1.5` curve) to avoid a click.
+- Saturation: the sum is passed through `tanh(x * 1.15)` for warmth.
+- Chime notes use **strike hardness 0.85** and volume 0.72. The gong uses decay `0.62` / hardness `0.75` (C3) plus decay `0.55` / hardness `0.35` / volume `0.55` (C2), 4.2 s long.
+
+## Method A: generate with Python
+
+```bash
+pip3 install numpy scipy
+cp generate_chimes.py my_chimes.py        # optional: keep the original untouched
+# edit pitches (E3, D3...), PARTIALS, DEFAULT_SPACING, DEFAULT_TAIL, or the phrase lists
+python3 my_chimes.py --out sounds/themes/mytheme
+```
+
+Useful tweaks:
+
+| Want | Change |
+|------|--------|
+| Brighter, more "clangy" | Raise `strike_hardness` (e.g. 1.0) or the amplitudes of partials 7 and 8 |
+| Longer, singing ring | Lower the base `decay_rate` (e.g. 0.5) |
+| Faster or slower rhythm | `--spacing 0.7` or `--spacing 1.2` |
+| Higher or lower pitch | Change the note frequencies (multiply by 2 for one octave up) |
+| Different melody | Edit the `P1`-`P4` lists and the `sequences` dict in `main()` |
+
+## Method B: build in a DAW or from recordings
+
+A MIDI template, `midi/FatherTime_Westminster.mid`, is included.
+
+- **Format:** MIDI type 1, 3 tracks, 480 ticks per quarter note, 4/4, **66 BPM**.
+- **Tracks:** `FatherTime Master` (tempo), `Westminster Chimes (Q1-Q4)`, `Hour Gong (C3 + C2)`.
+- **Instrument:** General MIDI program 14 (Tubular Bells).
+- **Pitch:** the chime track is written in **octave 4** (E4 D4 C4 G3), one octave above the default WAVs. The gong track is C3 + C2, the same as the default gong. Transpose to taste.
+- **Arrangement:** the MIDI is a **template, not a transcript** of the shipped WAVs. Its phrase order differs from the default theme's progressive build (see [Musical reference](#musical-reference)), and all four chimes and the gong are laid out in one long timeline, so you will need to cut them into separate files.
+
+Workflow:
+
+1. Import the MIDI and assign your instrument (sampled bells, tubular bell VST, a real clock recording).
+2. Render **each chime as its own file**: `q1` is 4 notes, `q2` is 8, `q3` is 12, `q4` is 16. Render the gong as a **single strike**.
+3. Export as **WAV, 44.1 kHz, 16-bit, mono**, with dither off and "normalize" set to about -1.5 dBFS.
+4. Trim leading silence, make sure the end fades out, match the loudness of the five files.
+5. Name the files exactly (`q1.wav` ...) and [test](#testing-your-theme).
+
+If you start from a recording of a real clock, record the room's quiet noise first and remove it, or the hiss will be audible at every quarter hour.
+
+## Testing your theme
+
+```bash
+~/bin/chime.sh --check mytheme       # lists the five files and their format/duration
+~/bin/chime.sh --theme mytheme       # make it the active theme
+~/bin/chime.sh --test q1             # play one file (also q2, q3, q4, gong)
+~/bin/chime.sh --test hour 12        # q4 + 12 gong strikes: the longest sequence
+~/bin/chime.sh --theme default       # switch back
+```
+
+On a Mac, `afinfo ~/Music/ClockChimes/themes/mytheme/q1.wav` prints the exact format and duration of any file.
+
+## Pre-release checklist
+
+- [ ] Folder name uses only letters, digits, `.`, `_`, `-`
+- [ ] All five files present and named exactly right
+- [ ] 44.1 kHz / 16-bit PCM WAV (mono recommended)
+- [ ] Peak at or below -1 dBFS; all five files at a similar loudness
+- [ ] No click at the start or end of any file
+- [ ] No leading silence; no long trailing silence
+- [ ] `gong.wav` is one strike, about 5 s or less
+- [ ] `chime.sh --test hour 12` sounds right and finishes in a sensible time
+- [ ] You have the right to share the audio (own work, or a compatible licence). Add a `LICENSE` or `CREDITS.txt` to your theme folder if it differs from the repository's MIT licence
