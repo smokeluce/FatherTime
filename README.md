@@ -2,6 +2,12 @@
 
 ![FatherTime Banner](assets/social-preview.jpg)
 
+[![License: MIT](https://img.shields.io/github/license/smokeluce/FatherTime)](LICENSE)
+[![Platform: macOS 10.13+](https://img.shields.io/badge/platform-macOS%2010.13%2B-lightgrey?logo=apple&logoColor=white)](#requirements)
+[![Shell: Bash](https://img.shields.io/badge/shell-bash-4EAA25?logo=gnubash&logoColor=white)](bin/chime.sh)
+[![Sound generator: Python 3](https://img.shields.io/badge/sound%20generator-python%203-3776AB?logo=python&logoColor=white)](generate_chimes.py)
+[![Last commit](https://img.shields.io/github/last-commit/smokeluce/FatherTime)](https://github.com/smokeluce/FatherTime/commits/main)
+
 A lightweight Westminster chime and grandfather clock for macOS. It uses only `launchd` and the built-in `afplay`, so there is nothing to install besides FatherTime itself: no background app, no dependencies.
 
 **Author:** Paul Swonger ([GitHub](https://github.com/smokeluce)) &nbsp;|&nbsp; **License:** MIT
