@@ -22,6 +22,8 @@ A lightweight Westminster chime and grandfather clock for macOS. It uses only `l
 - macOS 10.13 High Sierra or later (uses the stock `bash` 3.2, `launchd` and `afplay`).
 - *Optional, only to regenerate sounds:* Python 3 with `numpy` and `scipy`.
 
+**Tested on:** macOS 10.13.6 High Sierra (iMac 27"), with the stock `bash` 3.2. Verified there: install, `--check`, `--test`, and the scheduled `launchd` quarter-hour chime. Reports from newer macOS versions are welcome.
+
 ## Installation
 
 ```bash
