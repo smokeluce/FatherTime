@@ -70,3 +70,4 @@ launchctl unload ~/Library/LaunchAgents/com.paulswonger.fathertime.plist
 rm -f ~/Library/LaunchAgents/com.paulswonger.fathertime.plist ~/bin/chime.sh
 rm -rf ~/Music/ClockChimes ~/.config/fathertime
 ```
+
