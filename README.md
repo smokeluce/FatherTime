@@ -21,7 +21,7 @@ A lightweight Westminster chime and grandfather clock daemon for macOS (`launchd
 
 1. Clone the repository:
    ```bash
-   git clone https://github.com
+   git clone https://github.com/smokeluce/FatherTime.git
    cd FatherTime
    ```
 2. Run the installer:
