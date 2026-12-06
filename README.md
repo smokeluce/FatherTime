@@ -29,7 +29,7 @@ A lightweight Westminster chime and grandfather clock for macOS. It uses only `l
 ## Requirements
 
 - macOS 10.13 High Sierra or later (uses the stock `bash` 3.2, `launchd` and `afplay`).
-- *Optional, only to regenerate sounds:* Python 3 with `numpy` and `scipy`.
+- *Optional, only to regenerate sounds:* Python 3. `generate_chimes.py` (default theme) also needs `numpy` and `scipy`; `generate_watch_theme.py` uses only the standard library.
 
 **Tested on:** macOS 10.13.6 High Sierra (iMac 27"), with the stock `bash` 3.2. Verified there: install, `--check`, `--test`, and the scheduled `launchd` quarter-hour chime. Reports from newer macOS versions are welcome.
 
@@ -145,6 +145,7 @@ A theme may also contain a small `theme.conf` with its own pacing (`GONG_GAP`, `
   python3 generate_chimes.py --out sounds/themes/mytheme
   ```
   Run with no arguments to regenerate `sounds/themes/default`. See `--help` for `--spacing` and `--tail`.
+- **Watch theme:** `python3 generate_watch_theme.py` rebuilds `grandsonwatch`; `--octaves` changes pitch, `--spacing` melody speed, `--on` and `--hour-beep` beep lengths, `--amp` the baked-in level.
 - **DAW:** import `midi/FatherTime_Westminster.mid` (66 BPM, 4/4, tubular bells) and render your own sounds. See the [Theme Guide](docs/THEMES.md#method-b-build-in-a-daw-or-from-recordings).
 
 ## Troubleshooting

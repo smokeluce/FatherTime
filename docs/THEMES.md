@@ -56,6 +56,8 @@ To share a theme, put the folder in this repository under `sounds/themes/<name>/
 
 **Theme names** may contain letters, digits, `.`, `_` and `-` only (no spaces) and may not start with a dot. **File names are exact and lowercase**: `q1.wav`, `q2.wav`, `q3.wav`, `q4.wav`, `gong.wav`.
 
+A theme folder may also hold an optional `theme.conf` for its own pacing and volume (see [theme.conf](#themeconf-per-theme-pacing-and-volume)).
+
 A theme does not have to be complete. Any file it lacks is played from the `default` theme instead, so you can replace just the gong, for example. `chime.sh --check` tells you what is missing.
 
 ## The five files
@@ -196,7 +198,7 @@ The default theme is synthesized, not sampled. These are the exact values, which
 | `q1` / `q2` / `q3` / `q4` | 0.46 / 0.96 / 1.46 / 1.96 s | 4 / 8 / 12 / 16 beeps, 8 per second |
 | `gong` | 0.50 s | one C8 beep, repeated once per hour at one per second (`GONG_GAP=0.5`) |
 
-Level is about a quarter of the default theme's amplitude (peak -24.9 dBFS). High beeps sound louder than their level suggests, so turn it down further with `chime.sh --volume 0.5` if needed. Rebuild or tweak it with `--spacing`, `--on`, `--amp` and `--hour-beep`; `--octaves` for pitch; see `python3 generate_watch_theme.py --help`.
+Level is about a quarter of the default theme's amplitude (peak -24.4 dBFS). High beeps sound louder than their level suggests, so turn it down further with `chime.sh --volume 0.5` if needed. Rebuild or tweak it with `--spacing`, `--on`, `--amp` and `--hour-beep`; `--octaves` for pitch; see `python3 generate_watch_theme.py --help`.
 
 ## Method A: generate with Python
 
@@ -259,4 +261,5 @@ On a Mac, `afinfo ~/Music/ClockChimes/themes/mytheme/q1.wav` prints the exact fo
 - [ ] No leading silence; no long trailing silence
 - [ ] `gong.wav` is one strike, about 5 s or less
 - [ ] `chime.sh --test hour 12` sounds right and finishes in a sensible time
+- [ ] If the theme has a `theme.conf`: only `GONG_GAP`, `HOUR_DELAY` and `VOLUME`, each a plain number, no inline comments
 - [ ] You have the right to share the audio (own work, or a compatible licence). Add a `LICENSE` or `CREDITS.txt` to your theme folder if it differs from the repository's MIT licence
