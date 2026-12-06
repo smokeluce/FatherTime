@@ -7,6 +7,7 @@ A **theme** is a folder of five WAV files. FatherTime plays them at the quarter 
 - [The five files](#the-five-files)
 - [Audio format specification](#audio-format-specification)
 - [How the files are played](#how-the-files-are-played)
+- [theme.conf: per-theme pacing and volume](#themeconf-per-theme-pacing-and-volume)
 - [Musical reference](#musical-reference)
 - [Default theme reference](#default-theme-reference)
 - [Method A: generate with Python](#method-a-generate-with-python)
@@ -111,13 +112,32 @@ For each quarter hour `launchd` runs `chime.sh`, which plays files **one at a ti
 :15  q1.wav
 :30  q2.wav
 :45  q3.wav
-:00  q4.wav  ->  2 s pause  ->  gong.wav -> pause -> gong.wav -> pause -> ... (once per hour, 1 to 12)
+:00  q4.wav  ->  HOUR_DELAY (2 s) ->  gong.wav -> pause -> gong.wav -> pause -> ... (once per hour, 1 to 12)
 ```
 
-- The pause after each gong strike is `GONG_GAP`, **1.5 seconds by default**. Change it in `~/.config/fathertime/config` (`GONG_GAP=1.0`).
+- The pause after each gong strike is `GONG_GAP`, **1.5 seconds by default**. A theme can set its own in `theme.conf`, and a user can override it in `~/.config/fathertime/config` (`GONG_GAP=1.0`).
 - Because files do not overlap, the spacing between strikes is **`length of gong.wav + GONG_GAP`**. With the default theme that is 4.2 + 1.5 = 5.7 s. For a tighter, more realistic strike rhythm, make your gong shorter (trim the tail) and/or lower `GONG_GAP`.
 - The hour is read on the 12-hour clock: 12:00 and 00:00 give 12 strikes, 1:00 and 13:00 give 1.
 - Quiet hours (default 22:00 to 07:00) skip everything, including `q4` and the gongs.
+- Sounds the user has switched off with `chime.sh --sounds` are skipped. If `q4` is off but the gong is on, the strikes start immediately with no `HOUR_DELAY`.
+
+## theme.conf: per-theme pacing and volume
+
+A theme folder may contain an optional text file named `theme.conf`. It lets a theme set its own pacing and loudness, so a fast beeping theme does not have to wait for a slow bell's gaps. It is plain `KEY=VALUE` text, never executed as code; unknown or invalid lines are ignored. Do not put comments on the same line as a value (whole-line `#` comments are fine).
+
+| Key | Meaning | Default |
+|-----|---------|---------|
+| `GONG_GAP` | Seconds of pause after each hour strike | `1.5` |
+| `HOUR_DELAY` | Seconds between the `q4` chime and the first strike | `2` |
+| `VOLUME` | Playback volume multiplier (`1` = as recorded, max `3`) | `1` |
+
+```
+# grandsonwatch/theme.conf
+GONG_GAP=0.5
+HOUR_DELAY=0.75
+```
+
+Precedence: built-in default, then the theme's `theme.conf`, then anything the user has set in `~/.config/fathertime/config` (the user always wins). Which sounds play at all (`chime.sh --sounds`) is the user's choice and works with every theme.
 
 ## Musical reference
 
@@ -166,6 +186,17 @@ The default theme is synthesized, not sampled. These are the exact values, which
 - Attack: **12 ms** ramp (`t^1.5` curve) to avoid a click.
 - Saturation: the sum is passed through `tanh(x * 1.15)` for warmth.
 - Chime notes use **strike hardness 0.85** and volume 0.72. The gong uses decay `0.62` / hardness `0.75` (C3) plus decay `0.55` / hardness `0.35` / volume `0.55` (C2), 4.2 s long.
+
+## The grandsonwatch theme
+
+`sounds/themes/grandsonwatch/` is a second shipped theme, made by `generate_watch_theme.py` (standard library only). It plays the same Westminster notes in a digital watch's beeper range (G7 to E8, about 3.1 to 5.3 kHz; `--octaves 0` gives the lower 1.6 to 2.6 kHz version) as fast, quiet beeps:
+
+| File | Length | Content |
+|------|--------|---------|
+| `q1` / `q2` / `q3` / `q4` | 0.46 / 0.96 / 1.46 / 1.96 s | 4 / 8 / 12 / 16 beeps, 8 per second |
+| `gong` | 0.50 s | one C8 beep, repeated once per hour at one per second (`GONG_GAP=0.5`) |
+
+Level is about a quarter of the default theme's amplitude (peak -24.9 dBFS). High beeps sound louder than their level suggests, so turn it down further with `chime.sh --volume 0.5` if needed. Rebuild or tweak it with `--spacing`, `--on`, `--amp` and `--hour-beep`; `--octaves` for pitch; see `python3 generate_watch_theme.py --help`.
 
 ## Method A: generate with Python
 

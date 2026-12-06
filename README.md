@@ -19,9 +19,12 @@ A lightweight Westminster chime and grandfather clock for macOS. It uses only `l
 - **Westminster quarters:** progressive 4-, 8-, 12- and 16-note chimes at `:15`, `:30`, `:45` and `:00`.
 - **Hour strikes:** after the `:00` chime, a deep gong strikes the hour (1 to 12 times).
 - **Night silence (on by default):** quiet from 10:00 PM to 7:00 AM, with a single command to switch it off or change the hours.
-- **Sound themes:** swap the whole chime set with one command, or build your own. See the [Theme Guide](docs/THEMES.md) for the complete audio specification.
+- **Sound themes:** swap the whole chime set with one command, or build your own. A theme can carry its own pacing and volume (`theme.conf`). See the [Theme Guide](docs/THEMES.md) for the complete audio specification.
+- **Choose what plays:** all chimes, hour chime plus strikes, strikes only, quarters only, or any combination (`--sounds`). Works with every theme.
+- **Volume control:** one command scales playback (`--volume 0.5`).
 - **Native scheduling:** a `launchd` LaunchAgent runs the script on the quarter hour. Nothing is running in between.
-- **Included tools:** a Python synthesizer that generates themes (`generate_chimes.py`) and a MIDI template (`midi/FatherTime_Westminster.mid`) for DAW work.
+- **Included themes:** `default` (warm tubular bells) and `grandsonwatch` (quiet, fast digital-watch beeps).
+- **Included tools:** Python synthesizers for both themes (`generate_chimes.py`, `generate_watch_theme.py`) and a MIDI template (`midi/FatherTime_Westminster.mid`) for DAW work.
 
 ## Requirements
 
@@ -69,6 +72,9 @@ Everything is controlled with `~/bin/chime.sh`:
 | `chime.sh --theme` | List installed themes and show the active one |
 | `chime.sh --theme NAME` | Switch to theme `NAME` |
 | `chime.sh --check [NAME]` | Verify a theme has all five sound files |
+| `chime.sh --sounds WHICH` | Choose what plays on schedule: `all`, `hourly`, `bells`, `quarters`, `none`, or a list like `q2,q4,gong` |
+| `chime.sh --sounds status` | Show what is currently enabled |
+| `chime.sh --volume N\|reset\|status` | Playback volume, `1` = as recorded, `0.5` = half (max 3) |
 | `chime.sh --test q1\|q2\|q3\|q4\|gong` | Play one sound now |
 | `chime.sh --test hour [N]` | Play the full hour sequence with `N` strikes (default 3) |
 
@@ -85,8 +91,26 @@ NIGHT_SILENCE=1      # 1 = quiet hours on, 0 = chime 24/7
 QUIET_START=22       # first silent hour, 0-23
 QUIET_END=7          # chimes resume at this hour, 0-23
 THEME="default"      # theme folder name
-GONG_GAP=1.5         # seconds of pause after each hour strike
+SOUNDS="q1 q2 q3 q4 gong"   # which sounds play on schedule
+GONG_GAP=1.5         # optional: pause after each hour strike (overrides the theme's value)
+HOUR_DELAY=2         # optional: pause between the :00 chime and the first strike
+VOLUME=1             # optional: playback volume multiplier (overrides the theme's value)
 ```
+
+`GONG_GAP`, `HOUR_DELAY` and `VOLUME` only appear in the file if you set them. Otherwise each theme's own `theme.conf` (or the built-in defaults) applies.
+
+**What plays (`SOUNDS`):**
+
+| Command | Result |
+|---------|--------|
+| `chime.sh --sounds all` | Everything: quarters, hour chime and strikes (default) |
+| `chime.sh --sounds hourly` | Only on the hour: the `q4` chime, then the strikes |
+| `chime.sh --sounds bells` | Only the hour strikes (7 at seven o'clock, 8 at eight) |
+| `chime.sh --sounds quarters` | Only the `:15`, `:30` and `:45` chimes |
+| `chime.sh --sounds q2,q4` | Any combination of `q1 q2 q3 q4 gong` |
+| `chime.sh --sounds none` | Nothing plays (without touching night silence) |
+
+These apply to whichever theme is active. `--test` still plays whatever you ask for.
 
 **Quiet hours** are whole hours on the 24-hour clock. With `QUIET_START=22` and `QUIET_END=7` the chimes are silent from 22:00 through 06:45 and resume at 07:00. Ranges that do not cross midnight work too (for example `QUIET_START=13`, `QUIET_END=15` for a quiet afternoon). If both are equal there are no quiet hours.
 
@@ -102,7 +126,7 @@ A theme is a folder of five WAV files in `~/Music/ClockChimes/themes/<name>/`:
 | `q4.wav` | `:00` | 16-note full-hour chime |
 | `gong.wav` | after `q4` | one hour strike, repeated once per hour |
 
-Anything a theme leaves out is played from the `default` theme, so partial themes work. Recommended audio format: **44.1 kHz, 16-bit, mono PCM WAV**, peaking no higher than -1 dBFS, with clean starts and fade-outs.
+A theme may also contain a small `theme.conf` with its own pacing (`GONG_GAP`, `HOUR_DELAY`, `VOLUME`); see the [Theme Guide](docs/THEMES.md#themeconf-per-theme-pacing-and-volume). Anything a theme leaves out is played from the `default` theme, so partial themes work. Recommended audio format: **44.1 kHz, 16-bit, mono PCM WAV**, peaking no higher than -1 dBFS, with clean starts and fade-outs.
 
 ```bash
 ~/bin/chime.sh --theme                 # list themes
@@ -147,9 +171,11 @@ Anything a theme leaves out is played from the `default` theme, so partial theme
 bin/chime.sh                    the chime player and command-line tool
 install.sh / uninstall.sh       installer and remover
 LaunchAgents/*.plist            launchd schedule (:00 :15 :30 :45)
-sounds/themes/default/          the shipped sound theme (q1-q4, gong)
+sounds/themes/default/          the default sound theme (q1-q4, gong)
+sounds/themes/grandsonwatch/    digital-watch beeps (quiet, fast) with its own theme.conf
 docs/THEMES.md                  sound specification and theme-making guide
-generate_chimes.py              Python bell synthesizer
+generate_chimes.py              Python bell synthesizer (default theme)
+generate_watch_theme.py         Python beep synthesizer (grandsonwatch theme, standard library only)
 midi/FatherTime_Westminster.mid MIDI template
 ```
 
