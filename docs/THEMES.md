@@ -146,6 +146,8 @@ VOLUME=0.9
 
 Precedence: built-in default, then the theme's `theme.conf`, then anything the user has set in `~/.config/fathertime/config` (the user always wins). Which sounds play at all (`chime.sh --sounds`) is the user's choice and works with every theme.
 
+The shipped `default` theme sets `VOLUME=0.2`: its bells are recorded loud (peak about -1.5 dBFS) and are meant to be heard in the background. Raise it with `chime.sh --volume 0.5` or by editing its `theme.conf` if you want it louder.
+
 ## Musical reference
 
 The Westminster Quarters are built from short four-note phrases ("changes"). The default theme is in **C**, in a low, warm register.
