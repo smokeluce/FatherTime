@@ -59,6 +59,7 @@ def main():
     ap.add_argument("--on", type=float, default=0.09, help="length of each melody beep in seconds")
     ap.add_argument("--amp", type=float, default=0.0475, help="beep amplitude, 0-1 (default is about 1/4 of the default theme's level)")
     ap.add_argument("--octaves", type=float, default=1, help="shift all pitches up by this many octaves (default 1: G7-E8, about 3.1-5.3 kHz; 0 = G6-E7)")
+    ap.add_argument("--volume", type=float, default=0.9, help="default playback volume written to theme.conf (default 0.9: ambience, not an alert)")
     ap.add_argument("--hour-beep", type=float, default=0.5, help="length of one hour-strike beep in seconds")
     a = ap.parse_args()
     os.makedirs(a.out, exist_ok=True)
@@ -68,8 +69,10 @@ def main():
     with open(os.path.join(a.out, "theme.conf"), "w") as f:
         f.write("# Pacing for this theme. Anything you set yourself in ~/.config/fathertime/config wins.\n"
                 "# Hour strikes come one per second: 0.5 s beep + GONG_GAP.\n"
+                "DESCRIPTION=Quiet, fast digital-watch beeps, one beep per hour\n"
                 f"GONG_GAP={max(0.0, 1.0 - a.hour_beep):g}\n"
-                "HOUR_DELAY=0.75\n")
+                "HOUR_DELAY=0.75\n"
+                f"VOLUME={a.volume:g}\n")
     print("wrote", a.out)
 
 if __name__ == "__main__":

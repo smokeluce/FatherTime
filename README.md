@@ -19,12 +19,12 @@ A lightweight Westminster chime and grandfather clock for macOS. It uses only `l
 - **Westminster quarters:** progressive 4-, 8-, 12- and 16-note chimes at `:15`, `:30`, `:45` and `:00`.
 - **Hour strikes:** after the `:00` chime, a deep gong strikes the hour (1 to 12 times).
 - **Night silence (on by default):** quiet from 10:00 PM to 7:00 AM, with a single command to switch it off or change the hours.
-- **Sound themes:** swap the whole chime set with one command, or build your own. A theme can carry its own pacing and volume (`theme.conf`). See the [Theme Guide](docs/THEMES.md) for the complete audio specification.
+- **Sound themes:** swap the whole chime set with one command, or build your own. A theme can carry a description, its own pacing and its own volume (`theme.conf`). See the [Theme Guide](docs/THEMES.md) for the complete audio specification.
 - **Choose what plays:** all chimes, hour chime plus strikes, strikes only, quarters only, or any combination (`--sounds`). Works with every theme.
 - **Volume control:** one command scales playback (`--volume 0.5`).
 - **Native scheduling:** a `launchd` LaunchAgent runs the script on the quarter hour. Nothing is running in between.
-- **Included themes:** `default` (warm tubular bells) and `grandsonwatch` (quiet, fast digital-watch beeps).
-- **Included tools:** Python synthesizers for both themes (`generate_chimes.py`, `generate_watch_theme.py`) and a MIDI template (`midi/FatherTime_Westminster.mid`) for DAW work.
+- **Included themes:** `default` (warm tubular bells), `grandsonwatch` (quiet, fast digital-watch beeps), `tracker` (Amiga-style 8-bit sampled bells) and `psg` (Atari ST-style chip arpeggios). Use `chime.sh --theme` to list them and `chime.sh --preview NAME` to hear one.
+- **Included tools:** Python synthesizers for the themes (`generate_chimes.py`, `generate_watch_theme.py`, `generate_retro_themes.py`) and a MIDI template (`midi/FatherTime_Westminster.mid`) for DAW work.
 
 ## Requirements
 
@@ -69,8 +69,9 @@ Everything is controlled with `~/bin/chime.sh`:
 | `chime.sh --help` | Show all options |
 | `chime.sh --status` | Show the current theme and settings |
 | `chime.sh --night-silence on\|off\|status` | Turn quiet hours on or off, or show them |
-| `chime.sh --theme` | List installed themes and show the active one |
+| `chime.sh --theme` | List installed themes with a short description each, and mark the active one (`--themes` and `--theme list` work too) |
 | `chime.sh --theme NAME` | Switch to theme `NAME` |
+| `chime.sh --preview NAME [WHICH]` | Play a theme without switching to it: a short tour by default, or one of `q1`-`q4`, `gong`, `hour`. Press any key to stop (over ssh, use `ssh -t` so keys reach it) |
 | `chime.sh --check [NAME]` | Verify a theme has all five sound files |
 | `chime.sh --sounds WHICH` | Choose what plays on schedule: `all`, `hourly`, `bells`, `quarters`, `none`, or a list like `q2,q4,gong` |
 | `chime.sh --sounds status` | Show what is currently enabled |
@@ -131,6 +132,7 @@ A theme may also contain a small `theme.conf` with its own pacing (`GONG_GAP`, `
 ```bash
 ~/bin/chime.sh --theme                 # list themes
 ~/bin/chime.sh --check mytheme         # validate
+~/bin/chime.sh --preview mytheme       # hear it without switching
 ~/bin/chime.sh --theme mytheme         # switch
 ~/bin/chime.sh --test hour 12          # audition the longest sequence
 ```
@@ -174,9 +176,12 @@ install.sh / uninstall.sh       installer and remover
 LaunchAgents/*.plist            launchd schedule (:00 :15 :30 :45)
 sounds/themes/default/          the default sound theme (q1-q4, gong)
 sounds/themes/grandsonwatch/    digital-watch beeps (quiet, fast) with its own theme.conf
+sounds/themes/tracker/          Amiga-style 8-bit sampled bells (own theme.conf)
+sounds/themes/psg/              Atari ST-style chip arpeggios (own theme.conf)
 docs/THEMES.md                  sound specification and theme-making guide
 generate_chimes.py              Python bell synthesizer (default theme)
 generate_watch_theme.py         Python beep synthesizer (grandsonwatch theme, standard library only)
+generate_retro_themes.py        Python synthesizer for the tracker and psg themes (standard library only)
 midi/FatherTime_Westminster.mid MIDI template
 ```
 

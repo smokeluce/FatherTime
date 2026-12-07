@@ -134,12 +134,28 @@ in_quiet_hours() {   # $1 = hour 0-23; handles ranges that cross midnight
     fi
 }
 
+# One-line description of a theme (DESCRIPTION= in its theme.conf), cut to 70 characters.
+theme_desc() {
+    local f="$THEMES_DIR/$1/theme.conf" key val
+    [ -f "$f" ] || return 0
+    while IFS='=' read -r key val || [ -n "$key" ]; do
+        if [ "$key" = "DESCRIPTION" ]; then
+            val="${val%$'\r'}"; val="${val%\"}"; val="${val#\"}"
+            [ "${#val}" -gt 70 ] && val="${val:0:67}..."
+            printf '%s' "$val"
+            return 0
+        fi
+    done < "$f"
+}
+
 list_themes() {
-    local d
+    local d desc mark
     for d in "$THEMES_DIR"/*/; do
         [ -d "$d" ] || continue
         d="${d%/}"; d="${d##*/}"
-        if [ "$d" = "$THEME" ]; then echo "  * $d (active)"; else echo "    $d"; fi
+        desc="$(theme_desc "$d")"; [ -n "$desc" ] || desc="(no description)"
+        if [ "$d" = "$THEME" ]; then mark="*"; else mark=" "; fi
+        printf '  %s %-16s %s\n' "$mark" "$d" "$desc"
     done
 }
 
@@ -172,6 +188,7 @@ Usage: chime.sh [option]
   --night-silence on|off|status  Turn quiet hours on/off, or show them
   --theme [list]                 Show the active theme and the installed themes
   --theme NAME                   Switch to theme NAME
+  --preview NAME [WHICH]         Play a theme without switching to it (WHICH: q1-q4, gong, hour; default is a short tour)
   --check [NAME]                 Verify a theme has all five sound files (default: active theme)
   --sounds [WHICH]               Choose which sounds play on schedule. WHICH is one of:
                                    all | hourly | bells | quarters | none | status
@@ -238,11 +255,14 @@ case "$1" in
         save_config
         echo "Volume set to $VOLUME"
         exit 0 ;;
-    --theme)
+    --theme|--themes)
         if [ -z "$2" ] || [ "$2" = "list" ]; then
             echo "Active theme: $THEME"
             echo "Installed themes:"
             list_themes
+            echo
+            echo "Switch:   chime.sh --theme NAME"
+            echo "Preview:  chime.sh --preview NAME      (plays it without switching)"
             exit 0
         fi
         if ! valid_name "$2" || [ ! -d "$THEMES_DIR/$2" ]; then
@@ -253,6 +273,50 @@ case "$1" in
         save_config
         echo "Theme switched to: $THEME"
         check_theme "$THEME" >/dev/null || echo "Note: this theme is incomplete; missing sounds fall back to '$DEFAULT_THEME'. Run: chime.sh --check $THEME"
+        exit 0 ;;
+    --preview)
+        if [ -z "$2" ] || ! valid_name "$2" || [ ! -d "$THEMES_DIR/$2" ]; then
+            echo "Usage: chime.sh --preview NAME [q1|q2|q3|q4|gong|hour]   (see: chime.sh --theme)"
+            exit 1
+        fi
+        THEME="$2"
+        # use the previewed theme's own pacing; your explicit config values still win
+        [ -z "$USER_GONG_GAP" ]   && GONG_GAP=1.5
+        [ -z "$USER_HOUR_DELAY" ] && HOUR_DELAY=2
+        [ -z "$USER_VOLUME" ]     && VOLUME=1
+        load_theme_conf
+        what="${3:-tour}"
+        case "$what" in
+            q1|q2|q3|q4|gong|hour|tour) ;;
+            *) echo "Usage: chime.sh --preview NAME [q1|q2|q3|q4|gong|hour]"; exit 1 ;;
+        esac
+        preview_run() {
+            case "$1" in
+                q1|q2|q3|q4|gong) play "$1" ;;
+                hour) play q4; sleep "$HOUR_DELAY"; strike_hour 3 ;;
+                tour)
+                    echo "Previewing '$THEME': :15, :30, :45, then 3 o'clock"
+                    for n in q1 q2 q3; do play "$n"; sleep 1; done
+                    play q4; sleep "$HOUR_DELAY"; strike_hour 3 ;;
+            esac
+        }
+        if [ -t 0 ] && [ -t 1 ]; then
+            # interactive terminal: any key stops the preview
+            preview_run "$what" &
+            pid=$!
+            echo "Press any key to stop."
+            while kill -0 "$pid" 2>/dev/null; do
+                if read -r -s -n 1 -t 1 _key; then
+                    pkill -P "$pid" 2>/dev/null; kill "$pid" 2>/dev/null
+                    wait "$pid" 2>/dev/null
+                    echo "Stopped."
+                    exit 0
+                fi
+            done
+            wait "$pid" 2>/dev/null
+        else
+            preview_run "$what"
+        fi
         exit 0 ;;
     --check)
         name="${2:-$THEME}"

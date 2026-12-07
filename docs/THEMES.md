@@ -27,9 +27,11 @@ cp q1.wav q2.wav q3.wav q4.wav gong.wav ~/Music/ClockChimes/themes/mytheme/
 # 2. Check it
 ~/bin/chime.sh --check mytheme
 
-# 3. Switch to it and listen
+# 3. Hear it without switching (a short tour, or: --preview mytheme q2 / hour); any key stops it
+~/bin/chime.sh --preview mytheme
+
+# 4. Switch to it
 ~/bin/chime.sh --theme mytheme
-~/bin/chime.sh --test hour 3
 ```
 
 No restart or `launchd` reload is needed. The theme is read every time a chime fires.
@@ -129,14 +131,17 @@ A theme folder may contain an optional text file named `theme.conf`. It lets a t
 
 | Key | Meaning | Default |
 |-----|---------|---------|
+| `DESCRIPTION` | One short line shown by `chime.sh --theme list` (cut at 70 characters) | none |
 | `GONG_GAP` | Seconds of pause after each hour strike | `1.5` |
 | `HOUR_DELAY` | Seconds between the `q4` chime and the first strike | `2` |
 | `VOLUME` | Playback volume multiplier (`1` = as recorded, max `3`) | `1` |
 
 ```
 # grandsonwatch/theme.conf
+DESCRIPTION=Quiet, fast digital-watch beeps, one beep per hour
 GONG_GAP=0.5
 HOUR_DELAY=0.75
+VOLUME=0.9
 ```
 
 Precedence: built-in default, then the theme's `theme.conf`, then anything the user has set in `~/.config/fathertime/config` (the user always wins). Which sounds play at all (`chime.sh --sounds`) is the user's choice and works with every theme.
@@ -198,7 +203,18 @@ The default theme is synthesized, not sampled. These are the exact values, which
 | `q1` / `q2` / `q3` / `q4` | 0.46 / 0.96 / 1.46 / 1.96 s | 4 / 8 / 12 / 16 beeps, 8 per second |
 | `gong` | 0.50 s | one C8 beep, repeated once per hour at one per second (`GONG_GAP=0.5`) |
 
-Level is about a quarter of the default theme's amplitude (peak -24.4 dBFS). High beeps sound louder than their level suggests, so turn it down further with `chime.sh --volume 0.5` if needed. Rebuild or tweak it with `--spacing`, `--on`, `--amp` and `--hour-beep`; `--octaves` for pitch; see `python3 generate_watch_theme.py --help`.
+Level is about a quarter of the default theme's amplitude (peak -24.4 dBFS), and the theme ships with `VOLUME=0.9` in its `theme.conf`: it is meant as ambience, not an alert. High beeps sound louder than their level suggests, so turn it down further with `chime.sh --volume 0.5` if needed. Rebuild or tweak it with `--spacing`, `--on`, `--amp` and `--hour-beep`; `--octaves` for pitch; see `python3 generate_watch_theme.py --help`.
+
+## The tracker and psg themes
+
+Two retro themes made by `generate_retro_themes.py` (standard library only, original synthesis, no samples from any game, song or machine):
+
+| Theme | Idea | Chimes (`q1` to `q4`) | Strike (`gong`) |
+|-------|------|-----------------------|-----------------|
+| `tracker` | Amiga-style: an FM bell sampled the way a tracker would, low sample rate, 8-bit, soft fixed low-pass, a slightly detuned twin voice | 2.4, 3.9, 5.3 and 6.8 s | a bright, crunchy 8-bit strike, 1.7 s (fundamental 784 Hz) |
+| `psg` | Atari ST-style: three-voice square waves, each note a fast 50 Hz major-chord arpeggio over a square bass, 16 stepped volume levels | 1, 2, 3 and 4 s | a buzzy square-plus-saw bass that slides down, 0.94 s |
+
+**Why they are quiet.** Both ship with `VOLUME=0.3` in their `theme.conf` on purpose. Chip and low-sample-rate sounds are harsh and cut through a room, so they can be jarring at full volume. If they sound too quiet on your setup, that is the default doing its job: raise it with `chime.sh --volume 0.5` (or edit `VOLUME=` in the theme's `theme.conf`), and `chime.sh --volume reset` goes back to the theme's own level. The same note applies to any theme with sharp, high or square-wave sounds. Rebuild with `python3 generate_retro_themes.py` (pitch of the tracker strike is `TRACKER_GONG_HZ` in the script).
 
 ## Method A: generate with Python
 
@@ -261,5 +277,6 @@ On a Mac, `afinfo ~/Music/ClockChimes/themes/mytheme/q1.wav` prints the exact fo
 - [ ] No leading silence; no long trailing silence
 - [ ] `gong.wav` is one strike, about 5 s or less
 - [ ] `chime.sh --test hour 12` sounds right and finishes in a sensible time
-- [ ] If the theme has a `theme.conf`: only `GONG_GAP`, `HOUR_DELAY` and `VOLUME`, each a plain number, no inline comments
+- [ ] The theme has a `theme.conf` with a `DESCRIPTION=` line (it shows in `chime.sh --theme list`)
+- [ ] `theme.conf` uses only `DESCRIPTION`, `GONG_GAP`, `HOUR_DELAY` and `VOLUME`; the last three are plain numbers, and no value has an inline comment
 - [ ] You have the right to share the audio (own work, or a compatible licence). Add a `LICENSE` or `CREDITS.txt` to your theme folder if it differs from the repository's MIT licence
