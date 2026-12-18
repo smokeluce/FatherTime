@@ -141,7 +141,7 @@ A theme folder may contain an optional text file named `theme.conf`. It lets a t
 DESCRIPTION=Quiet, fast digital-watch beeps, one beep per hour
 GONG_GAP=0.5
 HOUR_DELAY=0.75
-VOLUME=0.9
+VOLUME=0.35
 ```
 
 Precedence: built-in default, then the theme's `theme.conf`, then anything the user has set in `~/.config/fathertime/config` (the user always wins). Which sounds play at all (`chime.sh --sounds`) is the user's choice and works with every theme.
@@ -205,7 +205,7 @@ The default theme is synthesized, not sampled. These are the exact values, which
 | `q1` / `q2` / `q3` / `q4` | 0.46 / 0.96 / 1.46 / 1.96 s | 4 / 8 / 12 / 16 beeps, 8 per second |
 | `gong` | 0.50 s | one C8 beep, repeated once per hour at one per second (`GONG_GAP=0.5`) |
 
-Level is about a quarter of the default theme's amplitude (peak -24.4 dBFS), and the theme ships with `VOLUME=0.9` in its `theme.conf`: it is meant as ambience, not an alert. High beeps sound louder than their level suggests, so turn it down further with `chime.sh --volume 0.5` if needed. Rebuild or tweak it with `--spacing`, `--on`, `--amp` and `--hour-beep`; `--octaves` for pitch; see `python3 generate_watch_theme.py --help`.
+Level is about a quarter of the default theme's amplitude (peak -24.4 dBFS), and the theme ships with `VOLUME=0.35` in its `theme.conf`: it is meant as ambience, not an alert. High beeps sound louder than their level suggests, so adjust it with `chime.sh --volume 0.2` (quieter) or `chime.sh --volume 0.6` (louder), or edit `VOLUME=` in `theme.conf`. Rebuild or tweak it with `--spacing`, `--on`, `--amp` and `--hour-beep`; `--octaves` for pitch; see `python3 generate_watch_theme.py --help`.
 
 ## The tracker and psg themes
 
