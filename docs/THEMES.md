@@ -218,6 +218,29 @@ Two retro themes made by `generate_retro_themes.py` (standard library only, orig
 
 **Why they are quiet.** Both ship with `VOLUME=0.3` in their `theme.conf` on purpose. Chip and low-sample-rate sounds are harsh and cut through a room, so they can be jarring at full volume. If they sound too quiet on your setup, that is the default doing its job: raise it with `chime.sh --volume 0.5` (or edit `VOLUME=` in the theme's `theme.conf`), and `chime.sh --volume reset` goes back to the theme's own level. The same note applies to any theme with sharp, high or square-wave sounds. Rebuild with `python3 generate_retro_themes.py` (pitch of the tracker strike is `TRACKER_GONG_HZ` in the script).
 
+## The blackForest theme
+
+`sounds/themes/blackForest/` imitates a traditional Black Forest cuckoo clock rather than a chiming one, and is made by `generate_cuckoo_theme.py` (standard library only; all sounds synthesized, no recordings). A real cuckoo clock calls the hour and the half hour and says nothing on the quarters, so the theme does the same:
+
+| When | What you hear |
+|------|---------------|
+| `:00` | two wooden knocks as the strike releases, then the cuckoo calls the hour, 1 to 12 times |
+| `:30` | two wooden knocks, then one cuckoo |
+| `:15`, `:45` | nothing |
+
+How that maps onto the five files:
+
+| File | Length | Content |
+|------|--------|---------|
+| `q4` | 0.30 s | the two knocks only; the hour's cuckoos follow it |
+| `gong` | 0.79 s | **one cuckoo call**, repeated once per hour by FatherTime |
+| `q2` | 1.09 s | the two knocks, then one cuckoo |
+| `q1` / `q3` | 0.05 s | digital silence: FatherTime always plays these files at :15 and :45, so a theme that wants quiet quarters ships silent ones |
+
+The call is modelled on a clock's two stopped wooden pipes: a higher, shorter "cu" (G5, 784 Hz, 0.20 s) and a lower, longer "ckoo" (E5, 659 Hz, 0.42 s) a minor third below, each a nearly pure hollow tone (odd harmonics only: the 3rd is about -14 dB and the 5th about -27 dB below the fundamental), with a puff of breath noise at the start of each note, a tiny pitch overshoot as the pipe speaks, a slight sag as the bellows empties, and a little wooden-case resonance. The pitches are a best estimate of a typical clock; change them with `--pitch` (semitones) or `--interval`.
+
+`theme.conf` sets the rhythm and level: `GONG_GAP=1.1` (each call is 0.79 s, so one cuckoo every 1.9 s; 12 o'clock takes about 23 seconds), `HOUR_DELAY=0.05` and `VOLUME=0.075`. The theme ships quiet on purpose: a cuckoo is a sustained, nearly pure tone around 700 to 800 Hz, where hearing is most sensitive, so it sounds much louder than a bell with the same peak level. At that volume the loudest peak is about -26.9 dBFS and the call measures about -32 dBFS while sounding, roughly 6 dB below the default theme's chimes. Raise it with `chime.sh --volume 0.2` (or edit `VOLUME=` in the theme's `theme.conf`) and `chime.sh --volume reset` returns to the theme's own level. This is also the example to copy for any theme with silent quarters, a single-sound strike, or a different idea of what an "hour" sounds like.
+
 ## Method A: generate with Python
 
 ```bash

@@ -23,8 +23,8 @@ A lightweight Westminster chime and grandfather clock for macOS. It uses only `l
 - **Choose what plays:** all chimes, hour chime plus strikes, strikes only, quarters only, or any combination (`--sounds`). Works with every theme.
 - **Volume control:** one command scales playback (`--volume 0.5`).
 - **Native scheduling:** a `launchd` LaunchAgent runs the script on the quarter hour. Nothing is running in between.
-- **Included themes:** `default` (warm tubular bells), `grandsonwatch` (quiet, fast digital-watch beeps), `tracker` (Amiga-style 8-bit sampled bells) and `psg` (Atari ST-style chip arpeggios). Use `chime.sh --theme` to list them and `chime.sh --preview NAME` to hear one.
-- **Included tools:** Python synthesizers for the themes (`generate_chimes.py`, `generate_watch_theme.py`, `generate_retro_themes.py`) and a MIDI template (`midi/FatherTime_Westminster.mid`) for DAW work.
+- **Included themes:** `default` (warm tubular bells), `grandsonwatch` (quiet, fast digital-watch beeps), `tracker` (Amiga-style 8-bit sampled bells), `psg` (Atari ST-style chip arpeggios) and `blackForest` (a Black Forest cuckoo clock: N cuckoos on the hour, one on the half hour, silent quarters). Use `chime.sh --theme` to list them and `chime.sh --preview NAME` to hear one.
+- **Included tools:** Python synthesizers for the themes (`generate_chimes.py`, `generate_watch_theme.py`, `generate_retro_themes.py`, `generate_cuckoo_theme.py`) and a MIDI template (`midi/FatherTime_Westminster.mid`) for DAW work.
 
 ## Requirements
 
@@ -148,6 +148,7 @@ A theme may also contain a small `theme.conf` with its own pacing (`GONG_GAP`, `
   ```
   Run with no arguments to regenerate `sounds/themes/default`. See `--help` for `--spacing` and `--tail`.
 - **Watch theme:** `python3 generate_watch_theme.py` rebuilds `grandsonwatch`; `--octaves` changes pitch, `--spacing` melody speed, `--on` and `--hour-beep` beep lengths, `--amp` the baked-in level.
+- **Cuckoo theme:** `python3 generate_cuckoo_theme.py` rebuilds `blackForest`; `--pitch` shifts the call in semitones, `--interval` sets the gap between the two notes (3 = minor third, 4 = major third), and `--quarters knock` adds a soft wooden knock at :15 and :45 instead of silence.
 - **DAW:** import `midi/FatherTime_Westminster.mid` (66 BPM, 4/4, tubular bells) and render your own sounds. See the [Theme Guide](docs/THEMES.md#method-b-build-in-a-daw-or-from-recordings).
 
 ## Troubleshooting
@@ -178,10 +179,12 @@ sounds/themes/default/          the default sound theme (q1-q4, gong)
 sounds/themes/grandsonwatch/    digital-watch beeps (quiet, fast) with its own theme.conf
 sounds/themes/tracker/          Amiga-style 8-bit sampled bells (own theme.conf)
 sounds/themes/psg/              Atari ST-style chip arpeggios (own theme.conf)
+sounds/themes/blackForest/      Black Forest cuckoo clock (own theme.conf)
 docs/THEMES.md                  sound specification and theme-making guide
 generate_chimes.py              Python bell synthesizer (default theme)
 generate_watch_theme.py         Python beep synthesizer (grandsonwatch theme, standard library only)
 generate_retro_themes.py        Python synthesizer for the tracker and psg themes (standard library only)
+generate_cuckoo_theme.py        Python synthesizer for the blackForest cuckoo theme (standard library only)
 midi/FatherTime_Westminster.mid MIDI template
 ```
 
